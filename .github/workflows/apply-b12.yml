@@ -1,0 +1,30 @@
+name: B12 Application Submission
+
+# workflow_dispatch only, so the application doesn't get re-submitted
+# every time you push to this repo -- you trigger it manually, once,
+# from the Actions tab when you're ready.
+on:
+  workflow_dispatch:
+
+jobs:
+  submit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Submit application
+        env:
+          NAME: "Ethan Dixius"
+          EMAIL: "ethan.dixius@gmail.com"
+          RESUME_LINK: "https://hire.ethandixius.com"
+          SIGNING_SECRET: ${{ secrets.B12_SIGNING_SECRET }}
+          REPOSITORY_LINK: ${{ github.server_url }}/${{ github.repository }}
+          ACTION_RUN_LINK: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: python submit.py
